@@ -1,0 +1,66 @@
+[MASTER]
+load-plugins=pylint_odoo
+py-version=3.12
+init-hook="import sys; sys.path.insert(0, '/opt/odoo19/odoo')"
+
+[MESSAGES CONTROL]
+# 启用：Odoo 专项检查
+enable=
+    invalid-commit,
+    sql-injection,
+    no-write-in-compute,
+    no-raise-unlink,
+    deprecated-name-get,
+    test-folder-imported,
+    method-compute,
+    method-search,
+    method-inverse,
+    manifest-version-format,
+    attribute-deprecated,
+    method-required-super,
+    renamed-field-parameter,
+    print-used,
+    except-pass,
+    odoo-addons-relative-import,
+    deprecated-odoo-model-method,
+    no-search-all
+
+# 禁用：不适用 / 噪音项
+disable=
+    C0114,
+    C0115,
+    C0116,
+    W0511,
+    W0223,
+    C8101,
+    C8102,
+    C8105,
+    C8111,
+    C8112,
+    C8113,
+    C8114,
+    C8115,
+    C8118,
+    C8119,
+    W8114,
+    W8202,
+    W8113,
+    W8161,
+    W8301,
+    W8302,
+    W8303,
+    W8120,
+    R0903,
+    R8180,
+    R8181,
+    E0401,
+    C8116
+
+[FORMAT]
+max-line-length=120
+
+[BASIC]
+good-names=i,j,k,ex,run,_,id,cr,uid,env,args,kwargs
+
+[ODOO]
+manifest-version-format=19\.0\.\d+\.\d+\.\d+

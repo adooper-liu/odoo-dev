@@ -1,0 +1,45 @@
+fail_fast: true
+default_stages: [pre-commit]
+
+repos:
+  # ── 基础格式检查 ──
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+
+  # ── pylint-odoo 静态分析（核心） ──
+  - repo: https://github.com/pycqa/pylint
+    rev: v3.3.0
+    hooks:
+      - id: pylint
+        name: pylint-odoo
+        entry: pylint --load-plugins=pylint_odoo
+        language: system
+        types: [python]
+        args: [
+          "--rcfile=odoo19_custom_addons/.pylintrc",
+          "--disable=C0114,C0115,C0116",
+        ]
+        files: ^odoo19_custom_addons/.*\.py$
+
+  # ── 本地钩子：XML + Manifest ──
+  - repo: local
+    hooks:
+      - id: xml-lint
+        name: XML Lint (Odoo Views)
+        entry: python -c "import sys, xml.etree.ElementTree as ET; [ET.parse(f) for f in sys.argv[1:]]"
+        language: system
+        types: [xml]
+        files: ^odoo19_custom_addons/.*\.xml$
+
+      - id: manifest-validation
+        name: Odoo Manifest Validation
+        entry: python -c "import sys, ast; [ast.parse(open(f).read()) for f in sys.argv[1:]]"
+        language: system
+        types: [python]
+        files: ^odoo19_custom_addons/.*/__manifest__\.py$

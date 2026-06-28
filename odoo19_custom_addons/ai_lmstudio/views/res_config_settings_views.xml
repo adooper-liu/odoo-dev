@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ai_lmstudio</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="ai_app.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='google_provider']" position="after">
+                <setting id="ai_response_preferences" string="AI Response Preferences" help="Configure how AI responses are generated and displayed" groups="base.group_system">
+                    <div class="flex-grow-1">
+                        <div class="mb-2">
+                            <label for="response_language" string="Response Language" class="fw-bold"/>
+                            <field name="response_language" class="w-100"/>
+                            <small class="text-muted">Control the language of AI responses. 'Auto-detect' matches the user's language.</small>
+                        </div>
+                        <div class="mb-2">
+                            <label for="show_thinking" string="Show Thinking" class="fw-bold"/>
+                            <field name="show_thinking"/>
+                            <small class="text-muted">Show the AI's internal reasoning process (some local models include thinking tags).</small>
+                        </div>
+                        <div class="mb-2">
+                            <label for="enhanced_style" string="Enhanced Formatting" class="fw-bold"/>
+                            <field name="enhanced_style"/>
+                            <small class="text-muted">Enable enhanced markdown rendering with better code blocks, tables, and lists.</small>
+                        </div>
+                    </div>
+                </setting>
+                <setting id="lmstudio_provider" string="LM Studio (Local)" help="Connect to a local LM Studio server for AI features" groups="base.group_system">
+                    <div class="flex-grow-1">
+                        <div class="mb-2">
+                            <label for="lmstudio_api_mode" string="API Mode" class="fw-bold"/>
+                            <field name="lmstudio_api_mode" class="w-100"/>
+                            <small class="text-muted">Select the API endpoint mode configured in LM Studio.</small>
+                        </div>
+                        <div class="mb-2">
+                            <label for="lmstudio_base_url" string="Server URL" class="fw-bold"/>
+                            <field name="lmstudio_base_url" placeholder="http://localhost:1234/v1" class="w-100"/>
+                        </div>
+                        <div class="mb-2">
+                            <label for="lmstudio_key" string="API Key" class="fw-bold"/>
+                            <field name="lmstudio_key" placeholder="Optional API key" password="True" class="w-100"/>
+                        </div>
+                        <div class="mb-2">
+                            <label for="lmstudio_model_name" string="LLM Model" class="fw-bold"/>
+                            <field name="lmstudio_model_name" placeholder="e.g. qwen2.5-7b-instruct" class="w-100"/>
+                        </div>
+                        <div class="mb-2">
+                            <label for="lmstudio_embedding_model" string="Embedding Model" class="fw-bold"/>
+                            <field name="lmstudio_embedding_model" placeholder="e.g. nomic-embed-text-v1.5" class="w-100"/>
+                            <small class="text-muted">Embedding model must output 1536 dimensions for RAG compatibility.</small>
+                        </div>
+                    </div>
+                </setting>
+                <setting id="ollama_provider" string="Ollama (Local)" help="Connect to a local Ollama server for AI features" groups="base.group_system">
+                    <div class="flex-grow-1">
+                        <div class="mb-2">
+                            <label for="ollama_base_url" string="Server URL" class="fw-bold"/>
+                            <field name="ollama_base_url" placeholder="http://localhost:11434/v1" class="w-100"/>
+                        </div>
+                        <div class="mb-2">
+                            <label for="ollama_key" string="API Key" class="fw-bold"/>
+                            <field name="ollama_key" placeholder="Optional API key" password="True" class="w-100"/>
+                        </div>
+                        <div class="mb-2">
+                            <label for="ollama_model_name" string="LLM Model" class="fw-bold"/>
+                            <field name="ollama_model_name" placeholder="e.g. qwen2.5:7b, llama3.1:8b" class="w-100"/>
+                            <small class="text-muted">Use 'ollama list' to see available models on your system.</small>
+                        </div>
+                        <div class="mb-2">
+                            <label for="ollama_embedding_model" string="Embedding Model" class="fw-bold"/>
+                            <field name="ollama_embedding_model" placeholder="e.g. nomic-embed-text, mxbai-embed-large" class="w-100"/>
+                            <small class="text-muted">Recommended: 'nomic-embed-text' or 'mxbai-embed-large'. Must output 1536 dimensions for RAG.</small>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

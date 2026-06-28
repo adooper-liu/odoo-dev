@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Privilege (Odoo 19: res.groups.privilege) -->
+    <record id="privilege_demo" model="res.groups.privilege">
+        <field name="name">DEMO Task Management</field>
+    </record>
+
+    <!-- Demo Task User Group -->
+    <record id="group_demo_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="privilege_demo"/>
+        <field name="comment">Can manage own tasks</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Demo Task Manager Group -->
+    <record id="group_demo_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="privilege_demo"/>
+        <field name="comment">Can manage all tasks</field>
+        <field name="implied_ids" eval="[(4, ref('group_demo_user'))]"/>
+    </record>
+</odoo>

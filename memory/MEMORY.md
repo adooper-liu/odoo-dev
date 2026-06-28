@@ -1,0 +1,1 @@
+- [中文语言偏好](chinese-language-preference.md) — 用户要求所有对话使用中文

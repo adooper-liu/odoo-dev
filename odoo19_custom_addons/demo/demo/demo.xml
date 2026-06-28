@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="demo_task_1" model="demo.task">
+            <field name="name">Implement user login</field>
+            <field name="description">Create login functionality</field>
+            <field name="priority">2</field>
+            <field name="state">in_progress</field>
+        </record>
+        <record id="demo_task_2" model="demo.task">
+            <field name="name">Fix navigation bug</field>
+            <field name="description">Navigation menu issue</field>
+            <field name="priority">3</field>
+            <field name="state">draft</field>
+        </record>
+    </data>
+</odoo>

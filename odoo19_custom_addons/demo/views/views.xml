@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Actions (must be defined before menuitems) -->
+    <record id="action_demo_tasks" model="ir.actions.act_window">
+        <field name="name">Tasks</field>
+        <field name="res_model">demo.task</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_my_tasks': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first task</p>
+        </field>
+    </record>
+
+    <record id="action_demo_tags" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">demo.tag</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_demo_categories" model="ir.actions.act_window">
+        <field name="name">Categories</field>
+        <field name="res_model">demo.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_demo_timesheets" model="ir.actions.act_window">
+        <field name="name">Timesheets</field>
+        <field name="res_model">demo.timesheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_this_week': 1}</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_demo_root" name="DEMO" groups="group_demo_user,group_demo_manager"/>
+    <menuitem id="menu_demo_tasks" name="Tasks" parent="menu_demo_root" action="action_demo_tasks"/>
+    <menuitem id="menu_demo_timesheets" name="Timesheets" parent="menu_demo_root" action="action_demo_timesheets"/>
+    <menuitem id="menu_demo_config" name="Configuration" parent="menu_demo_root"/>
+    <menuitem id="menu_demo_tags" name="Tags" parent="menu_demo_config" action="action_demo_tags"/>
+    <menuitem id="menu_demo_categories" name="Categories" parent="menu_demo_config" action="action_demo_categories"/>
+
+    <!-- Search View -->
+    <record id="view_demo_task_search" model="ir.ui.view">
+        <field name="name">demo.task.search</field>
+        <field name="model">demo.task</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="state"/>
+                <field name="category_id"/>
+                <filter string="My Tasks" name="my_tasks" domain="[('user_id', '=', uid)]"/>
+                <filter string="High Priority" name="high_priority" domain="[('priority', '=', '2')]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <separator/>
+                <filter string="Deadline This Week" name="this_week" domain="[('date_deadline', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Task List View -->
+    <record id="view_demo_task_list" model="ir.ui.view">
+        <field name="name">demo.task.list</field>
+        <field name="model">demo.task</field>
+        <field name="arch" type="xml">
+            <list string="Tasks" limit="80" decoration-danger="is_overdue==True" decoration-success="state=='done'">
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="name"/>
+                <field name="category_id" optional="show"/>
+                <field name="user_id" optional="show"/>
+                <field name="date_deadline" optional="show"/>
+                <field name="is_overdue" optional="hide"/>
+                <field name="subtask_count" optional="show"/>
+                <field name="estimated_hours" optional="show"/>
+                <field name="progress" optional="show" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'in_progress')" decoration-success="state == 'done'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Task Form View -->
+    <record id="view_demo_task_form" model="ir.ui.view">
+        <field name="name">demo.task.form</field>
+        <field name="model">demo.task</field>
+        <field name="arch" type="xml">
+            <form string="Task">
+                <header>
+                    <button name="action_start" string="Start" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_done" string="Done" type="object" class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ['draft', 'in_progress']"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state in ['draft', 'cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Task name..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="date_deadline"/>
+                            <field name="category_id"/>
+                        </group>
+                        <group>
+                            <field name="priority" widget="priority"/>
+                            <field name="parent_task_id"/>
+                            <field name="subtask_count" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Time Tracking">
+                        <group>
+                            <field name="estimated_hours"/>
+                            <field name="effective_hours"/>
+                        </group>
+                        <group>
+                            <field name="progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Tags" name="tags">
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Timesheets" name="timesheets">
+                            <field name="timesheet_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="hours"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sub-tasks" name="subtasks">
+                            <field name="child_task_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="user_id"/>
+                                    <field name="date_deadline"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Task Kanban View -->
+    <record id="view_demo_task_kanban" model="ir.ui.view">
+        <field name="name">demo.task.kanban</field>
+        <field name="model">demo.task</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_click="open_form" class="o_kanban_small_left">
+                <progressbar field="state" colors='{"done": "success", "cancelled": "danger", "in_progress": "warning", "draft": "muted"}'/>
+                <field name="state" invisible="1"/>
+                <field name="priority"/>
+                <field name="user_id"/>
+                <field name="date_deadline"/>
+                <field name="is_overdue"/>
+                <field name="progress"/>
+                <field name="effective_hours"/>
+                <field name="estimated_hours"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_headings">
+                                <strong><field name="name"/></strong>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            </div>
+                            <div class="o_kanban_record_footer">
+                                <div class="oe_kanban_footer_left">
+                                    <field name="user_id" widget="many2one_avatar"/>
+                                    <field name="date_deadline" invisible="not date_deadline"/>
+                                    <span class="fa fa-clock-o text-danger" invisible="not is_overdue" title="Overdue"/>
+                                </div>
+                                <div class="oe_kanban_footer_right">
+                                    <field name="priority" widget="priority"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Tag Views -->
+    <record id="view_demo_tag_list" model="ir.ui.view">
+        <field name="name">demo.tag.list</field>
+        <field name="model">demo.tag</field>
+        <field name="arch" type="xml">
+            <list string="Tags">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_demo_tag_form" model="ir.ui.view">
+        <field name="name">demo.tag.form</field>
+        <field name="model">demo.tag</field>
+        <field name="arch" type="xml">
+            <form string="Tag">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="color" widget="color_picker"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Category Views -->
+    <record id="view_demo_category_list" model="ir.ui.view">
+        <field name="name">demo.category.list</field>
+        <field name="model">demo.category</field>
+        <field name="arch" type="xml">
+            <list string="Categories">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_demo_category_form" model="ir.ui.view">
+        <field name="name">demo.category.form</field>
+        <field name="model">demo.category</field>
+        <field name="arch" type="xml">
+            <form string="Category">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="description"/>
+                        <field name="color" widget="color_picker"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_demo_timesheet_form" model="ir.ui.view">
+        <field name="name">demo.timesheet.form</field>
+        <field name="model">demo.timesheet</field>
+        <field name="arch" type="xml">
+            <form string="Timesheet">
+                <sheet>
+                    <group>
+                        <field name="task_id"/>
+                        <field name="user_id"/>
+                        <field name="date"/>
+                        <field name="hours"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Timesheet Views -->
+    <record id="view_demo_timesheet_list" model="ir.ui.view">
+        <field name="name">demo.timesheet.list</field>
+        <field name="model">demo.timesheet</field>
+        <field name="arch" type="xml">
+            <list string="Timesheets" editable="bottom">
+                <field name="date"/>
+                <field name="task_id"/>
+                <field name="user_id" widget="many2one_avatar"/>
+                <field name="hours" sum="Total Hours"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_demo_timesheet_search" model="ir.ui.view">
+        <field name="name">demo.timesheet.search</field>
+        <field name="model">demo.timesheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="task_id"/>
+                <field name="user_id"/>
+                <filter string="This Week" name="this_week" domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month" domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_by_task" string="Task" context="{'group_by': 'task_id'}"/>
+                    <filter name="group_by_user" string="User" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

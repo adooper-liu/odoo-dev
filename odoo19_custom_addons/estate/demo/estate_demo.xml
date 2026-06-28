@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Demo Data for estate module -->
+
+    <record id="property_type_house" model="estate.property.type">
+        <field name="name">House</field>
+    </record>
+
+    <record id="property_type_apartment" model="estate.property.type">
+        <field name="name">Apartment</field>
+    </record>
+
+    <!-- Demo properties -->
+    <record id="demo_property_1" model="estate.property">
+        <field name="name">Charming House in Paris</field>
+        <field name="property_type_id" ref="property_type_house"/>
+        <field name="expected_price" eval="850000.00"/>
+        <field name="bedrooms" eval="3"/>
+        <field name="bathrooms" eval="2"/>
+        <field name="area" eval="120.00"/>
+        <field name="zipcode">75001</field>
+        <field name="garden">north</field>
+    </record>
+
+    <record id="demo_property_2" model="estate.property">
+        <field name="name">Modern Apartment in Lyon</field>
+        <field name="property_type_id" ref="property_type_apartment"/>
+        <field name="expected_price" eval="450000.00"/>
+        <field name="bedrooms" eval="2"/>
+        <field name="bathrooms" eval="1"/>
+        <field name="area" eval="75.00"/>
+        <field name="zipcode">69001</field>
+    </record>
+
+</odoo>

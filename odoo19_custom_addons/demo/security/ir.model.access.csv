@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_demo_task_demo_user,demo.task.demo_user,model_demo_task,group_demo_user,1,1,1,0
+access_demo_task_manager,demo.task.manager,model_demo_task,group_demo_manager,1,1,1,1
+access_demo_tag_demo_user,demo.tag.demo_user,model_demo_tag,group_demo_user,1,1,1,0
+access_demo_tag_manager,demo.tag.manager,model_demo_tag,group_demo_manager,1,1,1,1
+access_demo_category_demo_user,demo.category.demo_user,model_demo_category,group_demo_user,1,1,1,0
+access_demo_category_manager,demo.category.manager,model_demo_category,group_demo_manager,1,1,1,1
+access_demo_timesheet_demo_user,demo.timesheet.demo_user,model_demo_timesheet,group_demo_user,1,1,1,0
+access_demo_timesheet_manager,demo.timesheet.manager,model_demo_timesheet,group_demo_manager,1,1,1,1

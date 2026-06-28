@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Sequence for estate.property records -->
+    <record id="seq_estate_property" model="ir.sequence">
+        <field name="name">Property Number</field>
+        <field name="code">estate.property</field>
+        <field name="prefix">PROP/</field>
+        <field name="padding">4</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="number_next_actual">1</field>
+
+    </record>
+
+</odoo>

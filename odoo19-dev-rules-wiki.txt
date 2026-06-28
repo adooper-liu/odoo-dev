@@ -1,0 +1,248 @@
+= Odoo 19 开发规范 =
+
+[[PageOutline]]
+
+== 1. 模块结构规范 ==
+
+=== 1.1 标准目录结构 ===
+{{{
+my_module/
+├── __init__.py           # Python模块入口
+├── __manifest__.py       # 模块清单（必须）
+├── controllers/          # Web控制器
+│   └── __init__.py
+│   └── main.py
+├── models/               # 业务逻辑模型
+│   └── __init__.py
+│   └── my_model.py
+├── views/                # 视图定义
+│   └── my_model_views.xml
+│   └── my_model_menus.xml
+├── data/                 # 数据文件（CSV/XML）
+│   └── my_data.xml
+│   └── my_access_rights.csv
+├── security/             # 安全配置
+│   └── ir.model.access.csv
+│   └── ir.rule.xml
+├── demo/                 # 演示数据
+│   └── demo_data.xml
+├── static/               # 静态资源
+│   └── src/
+│       ├── js/           # JavaScript文件
+│       ├── css/          # CSS/SCSS文件
+│       └── img/          # 图片资源
+└── tests/                # 测试文件
+    └── __init__.py
+    └── test_my_module.py
+}}}
+
+=== 1.2 __manifest__.py 规范 ===
+{{{#!python
+{
+    'name': "模块名称",
+    'version': '1.0',
+    'depends': ['base', 'sale', 'purchase'],
+    'author': "作者",
+    'category': '业务领域',
+    'description': """描述文本""",
+    'data': [
+        'security/ir.model.access.csv',
+        'views/my_model_views.xml',
+    ],
+    'demo': [
+        'demo/demo_data.xml',
+    ],
+    'application': False,
+    'installable': True,
+}
+}}}
+
+== 2. 数据库模型定义 ==
+
+=== 2.1 模型类型 ===
+|| 类型 || 基类 || 说明 ||
+|| 普通模型 || models.Model || 持久化存储，常规业务对象 ||
+|| 临时模型 || models.TransientModel || 临时存储，定期清理 ||
+|| 抽象模型 || models.AbstractModel || 不创建数据表，用于共享逻辑 ||
+
+=== 2.2 模型定义示例 ===
+{{{#!python
+from odoo import models, fields, api
+
+class MyModel(models.Model):
+    _name = 'my.model.name'
+    _description = '模型描述'
+    _inherit = ['base.model']
+    _rec_name = 'name'
+    _order = 'name ASC'
+}}}
+
+== 3. 字段定义规范 ==
+
+=== 3.1 基本字段类型 ===
+|| 字段类型 || 说明 || 示例 ||
+|| Char || 字符串 || name = fields.Char(size=100) ||
+|| Text || 长文本 || description = fields.Text() ||
+|| Integer || 整数 || quantity = fields.Integer() ||
+|| Float || 浮点数 || price = fields.Float(digits=(16, 2)) ||
+|| Boolean || 布尔值 || is_active = fields.Boolean() ||
+|| Date || 日期 || date_start = fields.Date() ||
+|| Datetime || 日期时间 || create_date = fields.Datetime() ||
+|| Selection || 下拉选择 || state = fields.Selection([('a', 'A')]) ||
+
+=== 3.2 关系字段类型 ===
+|| 字段类型 || 说明 || 示例 ||
+|| Many2one || 多对一 || partner_id = fields.Many2one('res.partner') ||
+|| One2many || 一对多 || order_line_ids = fields.One2many('sale.order.line', 'order_id') ||
+|| Many2many || 多对多 || tag_ids = fields.Many2many('res.partner.category') ||
+
+=== 3.3 计算字段 ===
+{{{#!python
+total = fields.Float(
+    compute='_compute_total',
+    store=True,
+)
+
+@api.depends('quantity', 'price')
+def _compute_total(self):
+    for record in self:
+        record.total = record.quantity * record.price
+}}}
+
+== 4. 数据文件规范 ==
+
+=== 4.1 XML 数据文件结构 ===
+{{{#!xml
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="record_id" model="model.name">
+            <field name="field1">value1</field>
+            <field name="field2" ref="other.module.record_id"/>
+        </record>
+    </data>
+</odoo>
+}}}
+
+=== 4.2 CSV 数据文件格式 ===
+{{{#!text
+"id","name","partner_id:id","amount"
+record_1,"订单1",partner_1,1000.00
+}}}
+
+== 5. 视图架构 ==
+
+=== 5.1 视图类型 ===
+|| 类型 || 说明 ||
+|| form || 表单视图 ||
+|| tree || 列表视图 ||
+|| kanban || 看板视图 ||
+|| search || 搜索视图 ||
+|| gantt || 甘特图视图 ||
+|| calendar || 日历视图 ||
+
+=== 5.2 表单视图示例 ===
+{{{#!xml
+<record id="my_model_form_view" model="ir.ui.view">
+    <field name="name">my.model.form</field>
+    <field name="model">my.model</field>
+    <field name="arch" type="xml">
+        <form>
+            <sheet>
+                <group>
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                </group>
+            </sheet>
+        </form>
+    </field>
+</record>
+}}}
+
+== 6. 安全规范 ==
+
+=== 6.1 访问权限 CSV ===
+{{{#!text
+"id","name","model_id:id","group_id:id","perm_read","perm_write","perm_create","perm_unlink"
+access_my_model_user,my.model.user,model_my_model,base.group_user,1,1,1,0
+access_my_model_manager,my.model.manager,model_my_model,base.group_manager,1,1,1,1
+}}}
+
+=== 6.2 记录规则 XML ===
+{{{#!xml
+<record id="my_model_rule" model="ir.rule">
+    <field name="name">My Model Rule</field>
+    <field name="model_id" ref="model_my_model"/>
+    <field name="domain_force">[('user_id', '=', user.id)]</field>
+</record>
+}}}
+
+== 7. 前端开发规范 ==
+
+=== 7.1 组件定义 ===
+{{{#!javascript
+import { Component, useState } from '@odoo/owl';
+
+class MyComponent extends Component {
+    setup() {
+        this.state = useState({ count: 0 });
+    }
+}
+
+MyComponent.template = 'my_module.MyTemplate';
+}}}
+
+=== 7.2 QWeb 模板 ===
+{{{#!xml
+<template id="MyTemplate">
+    <div class="my-component">
+        <button t-on-click="increment">点击</button>
+        <span>计数: <t t-esc="state.count"/></span>
+    </div>
+</template>
+}}}
+
+== 8. 最佳实践 ==
+
+=== 8.1 命名规范 ===
+* 字段命名：使用小写+下划线，如 `user_name`
+* 模型命名：模块名.业务对象，如 `sale.order`
+* 外部ID：使用 `模块名.记录名` 格式
+
+=== 8.2 数据文件 ===
+* 分离基础数据（`noupdate="1"`）和配置数据
+* 基础数据只在安装时加载
+
+=== 8.3 计算字段 ===
+* 使用 `@api.depends` 明确依赖
+* 考虑是否需要 `store=True`
+
+=== 8.4 性能优化 ===
+* 使用 `search_count()` 替代 `len(search())`
+* 批量操作优于循环操作
+* 合理使用 `prefetch`
+
+=== 8.5 安全性 ===
+* 始终定义访问权限
+* 使用 `sudo()` 需谨慎
+
+== 9. 代码审查检查清单 ==
+
+* [ ] 模块结构符合标准规范
+* [ ] __manifest__.py 完整且正确
+* [ ] 模型定义正确使用继承
+* [ ] 字段定义使用正确类型
+* [ ] 计算字段有明确的 depends
+* [ ] 视图 XML 结构正确
+* [ ] 访问权限已配置
+* [ ] 记录规则已定义（如需要）
+* [ ] 测试文件已编写
+* [ ] 演示数据完整
+* [ ] 代码注释清晰
+* [ ] 没有硬编码值
+
+== 10. 参考链接 ==
+
+* [Odoo 19 开发文档](https://www.odoo.com/documentation/19.0/developer.html)
+* [ORM API 参考](https://www.odoo.com/documentation/19.0/developer/reference/backend/orm.html)
+* [视图架构文档](https://www.odoo.com/documentation/19.0/developer/reference/user_interface/view_architectures.html)
